@@ -27,11 +27,12 @@ async function initSeasonRecap() {
 
     // Determine the most-recent archived season (sorted desc by API)
     const season = seasonsData?.seasons?.[0] || null;
+    const seasonDetails = season ? await fetchSeasonDetails(season.id) : null;
 
     // Filter the battle log to the season window (1v1 ranked only)
     const seasonBattles = filterSeasonBattles(battleHistory, season);
 
-    renderSeasonStats(profile, seasonBattles, season);
+    renderSeasonStats(profile, seasonBattles, season, seasonDetails, playerTag);
     renderRecentBattles(seasonBattles);
     setupTagCopy(playerTag);
     setupShareActions();
@@ -58,6 +59,22 @@ async function fetchSeasonsData() {
   } catch {
     return null;
   }
+}
+
+async function fetchSeasonDetails(seasonId) {
+  const res = await fetch(`/api/seasons?id=${encodeURIComponent(seasonId)}`);
+  if (!res.ok) throw new Error(`Season request failed: ${res.status}`);
+
+  const data = await res.json();
+  if (!data?.season) throw new Error("Invalid season response");
+  return data.season;
+}
+
+function normalizePlayerTag(tag) {
+  return String(tag || "")
+    .trim()
+    .replace(/^#/, "")
+    .toUpperCase();
 }
 
 function isLadder1v1Battle(battle) {
@@ -155,7 +172,7 @@ function rankLabel(rank) {
   return `#${Number(rank).toLocaleString()}`;
 }
 
-function renderSeasonStats(profile, battles, season) {
+function renderSeasonStats(profile, battles, season, seasonDetails, requestedTag) {
   const set = (id, value) => {
     const el = document.getElementById(id);
     if (el) el.textContent = value;
@@ -178,8 +195,14 @@ function renderSeasonStats(profile, battles, season) {
   const total = wins + losses;
   const winRate = total > 0 ? ((wins / total) * 100).toFixed(1) : "0.0";
 
-  // Last season rank — authoritative from the profile
-  const lastRank = profile.lastSeasonRank ?? null;
+  // Last season rank comes from the archived standings.
+  const playerStanding = Array.isArray(seasonDetails?.final_top_10)
+    ? seasonDetails.final_top_10.find(
+        (entry) =>
+          normalizePlayerTag(entry?.tag) === normalizePlayerTag(requestedTag),
+      )
+    : null;
+  const lastRank = playerStanding?.rank ?? null;
   set("stat-rank", rankLabel(lastRank));
   set("stat-winrate", total > 0 ? `${winRate}%` : "—");
   set("stat-battles", total.toLocaleString());
