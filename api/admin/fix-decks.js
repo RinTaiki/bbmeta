@@ -70,7 +70,7 @@ export default async function handler(req, res) {
     const updated = top10.map((p) => ({
       ...p,
       name: playerData[p.tag]?.name || p.name,
-      trophies: playerData[p.tag]?.trophies || p.trophies,
+      trophies: p.trophies,
       deck: playerData[p.tag]?.deck || [],
     }));
 

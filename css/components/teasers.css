@@ -241,3 +241,72 @@
     transition: none;
   }
 }
+
+/* ---------- Community Tier List Teaser ---------- */
+.tier-teaser {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 48px auto;
+  padding: 0 32px;
+  max-width: 1176px;
+}
+.tier-teaser-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 38px 32px;
+  border: 1px solid #c9881f88;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #49301c, #2c1b10 65%, #3c2615);
+  box-shadow: 0 14px 35px #1b0d0744, inset 0 1px 0 #f5d39118;
+  width: 100%;
+}
+.tier-teaser .teaser-eyebrow {
+  color: #d9b575;
+  font-size: 0.55rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+.tier-teaser .teaser-title {
+  color: #f5e6d3;
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+.tier-teaser .teaser-title em {
+  color: #f5b942;
+  font-style: normal;
+}
+.tier-teaser .teaser-subtitle {
+  color: #d4bfa3;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  margin: 0;
+  max-width: 440px;
+}
+.tier-teaser .btn-teaser {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(120deg, #f5c45c, #d99c2d);
+  color: #38220e;
+  border: 1px solid #f5c76c;
+  border-radius: 9px;
+  padding: 13px 28px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  margin-top: 4px;
+}
+.tier-teaser .btn-teaser:hover {
+  background: linear-gradient(120deg, #ffd372, #e8a838);
+  box-shadow: 0 0 24px rgba(245, 185, 66, 0.45);
+  transform: translateY(-2px);
+}

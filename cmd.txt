@@ -1,8 +1,2 @@
-OMNIROUTE_SERVER_HOST=127.0.0.1 omniroute serve --no-open --daemon
-pkill -f omniroute
-
-npm run dev
-then open:
-http://127.0.0.1:3002
-
-#2Y9G8L2V
+- To fix, the season stats are inaccurate atleast that's what i observed for the top 10. The "Last season Rank" is whats inaccurate about it!
+- Need to fix the trophies graph to wipe out and start anew exactly the moment the top 10 are verified which in other worlds mean exactly when the season is done and i ran the final commands to lock in the top 10!

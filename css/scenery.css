@@ -42,6 +42,9 @@ body[data-scene="privacy"] {
 body[data-scene="vfx-lab"] {
   --scene-image: url("../assets/backgrounds/halloween_cavern.webp");
 }
+body[data-scene="tierlist"] {
+  --scene-image: url("../assets/backgrounds/inferno_noon.jpg");
+}
 
 body[data-scene] {
   --scene-base: #34231b;

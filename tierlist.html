@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BBmeta — Community Tier List</title>
+
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/emotes/bouncybomb-disco.png" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/components/header.css" />
+    <link rel="stylesheet" href="css/components/footer.css" />
+    <link rel="stylesheet" href="css/components/notifications.css" />
+    <link rel="stylesheet" href="css/tierlist.css" />
+
+    <script>
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <script>
+      window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+    </script>
+    <script defer src="/_vercel/speed-insights/script.js"></script>
+    <script src="js/navigation.js" defer></script>
+    <link rel="stylesheet" href="css/scenery.css" />
+    <link rel="stylesheet" href="css/unslop.css" />
+    <link rel="stylesheet" href="css/universal-glass.css" />
+    <link rel="stylesheet" href="css/tierlist-redesign.css" />
+  </head>
+
+  <body class="tierlist-body" data-scene="tierlist" data-palette="sand">
+    <!-- ===== HEADER (copied from live site) ===== -->
+    <header class="site-header">
+      <div class="header-container">
+        <a href="index.html" class="logo">BBmeta<span class="beta-tag">[Beta]</span></a>
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-navigation">
+          <span class="nav-toggle-icon" aria-hidden="true"></span><span>Menu</span>
+        </button>
+        <nav class="nav-links" id="site-navigation" aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <details class="nav-group">
+            <summary>Rankings<span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-dropdown">
+              <a href="leaderboard.html"><strong>Players</strong><span>Follow the trophy climb</span></a>
+              <a href="clans.html"><strong>Clans</strong><span>Find your tribe and rivals</span></a>
+            </div>
+          </details>
+          <details class="nav-group">
+            <summary>Game<span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-dropdown">
+              <a href="clones.html"><strong>Clones</strong><span>Explore your collection</span></a>
+              <a href="meta.html"><strong>Meta decks</strong><span>Scout winning combinations</span></a>
+              <a href="deck-builder.html"><strong>Deck Builder</strong><span>The brawler’s workshop</span></a>
+            </div>
+          </details>
+          <details class="nav-group">
+            <summary>Legacy<span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-dropdown">
+              <a href="champions.html"><strong>Hall of Champions</strong><span>Meet the legends</span></a>
+              <a href="season-archive.html"><strong>Seasons</strong><span>Relive past seasons</span></a>
+            </div>
+          </details>
+          <details class="nav-group">
+            <summary>About<span class="nav-chevron" aria-hidden="true"></span></summary>
+            <div class="nav-dropdown">
+              <a href="about.html"><strong>About BBmeta</strong><span>The community behind the stats</span></a>
+              <a href="contact.html"><strong>Contact</strong><span>Get in touch</span></a>
+              <a href="privacy.html"><strong>Privacy</strong><span>How we handle your data</span></a>
+            </div>
+          </details>
+        </nav>
+      </div>
+    </header>
+
+    <!-- ===== MAIN ===== -->
+    <main class="tierlist-page">
+      <div class="content-wrapper">
+        <section class="page-hero">
+          <span class="tier-eyebrow">Community</span>
+          <h1>Community <span>Tier List</span></h1>
+          <p class="tier-hero-sub">Rank every clone and see where the meta lands.</p>
+        </section>
+
+        <!-- Tabs -->
+        <div class="tier-tabs glass-panel">
+          <button class="tier-tab active" data-tab="my">My Tier List</button>
+          <button class="tier-tab" data-tab="community">Community Consensus</button>
+        </div>
+
+        <!-- Tier board -->
+        <section class="tierlist-container glass-panel" id="tierlistContainer">
+          <div class="tier-row" data-tier="S">
+            <div class="tier-label tier-s">S</div>
+            <div class="tier-dropzone" data-tier="S"></div>
+          </div>
+          <div class="tier-row" data-tier="A">
+            <div class="tier-label tier-a">A</div>
+            <div class="tier-dropzone" data-tier="A"></div>
+          </div>
+          <div class="tier-row" data-tier="B">
+            <div class="tier-label tier-b">B</div>
+            <div class="tier-dropzone" data-tier="B"></div>
+          </div>
+          <div class="tier-row" data-tier="C">
+            <div class="tier-label tier-c">C</div>
+            <div class="tier-dropzone" data-tier="C"></div>
+          </div>
+          <div class="tier-row" data-tier="D">
+            <div class="tier-label tier-d">D</div>
+            <div class="tier-dropzone" data-tier="D"></div>
+          </div>
+        </section>
+
+        <!-- Unranked pool -->
+        <section class="pool-section">
+          <h3 class="pool-title">Unranked Clones</h3>
+          <div class="clone-pool dropzone" id="clonePool" data-tier="unranked"></div>
+        </section>
+
+        <!-- Controls -->
+        <div class="tier-controls">
+          <button class="btn btn-gold" id="submitBtn">Submit to Community</button>
+          <button class="btn btn-outline" id="resetBtn">Reset</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== FOOTER (copied from live site) ===== -->
+    <footer class="site-footer">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <span class="footer-logo">BBmeta<span class="beta-tag">[Beta]</span></span> — Badland Brawl Stats
+        </div>
+        <ul class="footer-links">
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="privacy.html">Privacy</a></li>
+        </ul>
+        <div class="footer-disclaimer">Game assets © Frogmind</div>
+      </div>
+    </footer>
+
+    <div id="notification-container" class="toast-container"></div>
+    <script type="module" src="js/tierlist.js"></script>
+  </body>
+</html>

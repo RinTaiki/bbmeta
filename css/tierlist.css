@@ -1,0 +1,256 @@
+/* ============================================================
+   BBmeta – Community Tier List
+   Uses real project variables from css/main.css
+   ============================================================ */
+
+.tierlist-body {
+  background: var(--color-bg-dark);
+  color: var(--color-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.tierlist-page {
+  flex: 1;
+  padding-top: 120px; /* clears the absolute header */
+}
+
+.content-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 32px 64px;
+}
+
+/* ---------- Hero ---------- */
+.page-hero {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.tier-eyebrow {
+  display: inline-block;
+  color: var(--color-accent);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.page-hero h1 {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  margin: 0 0 12px;
+}
+.page-hero h1 span {
+  color: var(--color-accent);
+}
+.tier-hero-sub {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* ---------- Tabs ---------- */
+.tier-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 20px;
+}
+.tier-tab {
+  flex: 1;
+  padding: 14px 18px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.tier-tab:hover {
+  color: var(--color-text);
+  background: rgba(201, 168, 76, 0.08);
+}
+.tier-tab.active {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
+  color: #1a1209;
+  box-shadow: 0 0 22px rgba(201, 168, 76, 0.35);
+}
+
+/* ---------- Tier Board ---------- */
+.tierlist-container {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tier-row {
+  display: flex;
+  min-height: 82px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.tier-label {
+  width: 68px;
+  min-width: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  letter-spacing: 1px;
+  user-select: none;
+}
+.tier-s { background: linear-gradient(135deg, #e63946, #b02a37); }
+.tier-a { background: linear-gradient(135deg, #f4a261, #d17f3a); }
+.tier-b { background: linear-gradient(135deg, #e9c46a, #c9a84a); }
+.tier-c { background: linear-gradient(135deg, #2a9d8f, #1e7a6e); }
+.tier-d { background: linear-gradient(135deg, #457b9d, #2f5a75); }
+
+.tier-dropzone {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  min-height: 66px;
+  align-content: flex-start;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.tier-dropzone.drag-over {
+  background: rgba(201, 168, 76, 0.12);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* ---------- Pool ---------- */
+.pool-section {
+  margin-bottom: 24px;
+}
+.pool-title {
+  font-size: 1rem;
+  color: var(--color-accent);
+  margin: 0 0 8px;
+  font-weight: 800;
+}
+.clone-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  min-height: 90px;
+  border-radius: var(--radius, 12px);
+  border: 1px dashed rgba(201, 168, 76, 0.4);
+  background: rgba(0, 0, 0, 0.15);
+  transition: background 0.2s, border-color 0.2s;
+}
+.clone-pool.drag-over {
+  background: rgba(201, 168, 76, 0.1);
+  border-color: var(--color-accent);
+}
+
+/* ---------- Clone Item ---------- */
+.clone-item {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  background: #24180f;
+  border: 2px solid rgba(201, 168, 76, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.clone-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.clone-item:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 16px rgba(201, 168, 76, 0.45);
+}
+.clone-item.dragging {
+  transform: scale(1.1);
+  box-shadow: 0 0 28px rgba(201, 168, 76, 0.8), 0 8px 24px rgba(0, 0, 0, 0.5);
+  border-color: var(--color-accent);
+  opacity: 0.92;
+  cursor: grabbing;
+  z-index: 50;
+}
+.clone-item.selected {
+  border-color: var(--color-accent-hover);
+  box-shadow: 0 0 22px rgba(201, 168, 76, 0.9);
+  transform: scale(1.08);
+}
+
+/* ---------- Controls ---------- */
+.tier-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 14px 28px;
+  border-radius: 10px;
+  border: none;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex: 1;
+  min-width: 160px;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-hover));
+  color: #1a1209;
+  box-shadow: 0 4px 18px rgba(201, 168, 76, 0.3);
+}
+.btn-gold:hover {
+  box-shadow: 0 4px 26px rgba(201, 168, 76, 0.55);
+  transform: translateY(-2px);
+}
+.btn-outline {
+  background: transparent;
+  border: 2px solid rgba(201, 168, 76, 0.25);
+  color: var(--color-text-muted);
+}
+.btn-outline:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: rgba(201, 168, 76, 0.06);
+}
+
+/* ---------- Community mode hides controls ---------- */
+.community-mode .tier-controls {
+  display: none;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .tierlist-page { padding-top: 100px; }
+  .content-wrapper { padding: 0 16px 48px; }
+  .tier-label { width: 48px; min-width: 48px; font-size: 1.6rem; }
+  .clone-item { width: 48px; height: 48px; }
+  .tier-row { min-height: 66px; }
+  .btn { padding: 12px 18px; font-size: 0.85rem; min-width: 0; }
+  .tier-tabs { flex-direction: column; }
+}

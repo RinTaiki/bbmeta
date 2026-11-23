@@ -130,6 +130,7 @@ test(
         const hero = document.querySelector(".hero"),
           creators = document.querySelector("#creators-section"),
           features = document.querySelector(".home-explore"),
+          tierTeaser = document.querySelector(".tier-teaser"),
           playerTag = document.querySelector("#find-player-tag");
         return (
           !!(
@@ -140,7 +141,9 @@ test(
             features.compareDocumentPosition(creators) &
             Node.DOCUMENT_POSITION_FOLLOWING
           ) &&
-          playerTag.previousElementSibling === creators
+          creators.nextElementSibling === tierTeaser &&
+          tierTeaser.nextElementSibling === playerTag &&
+          tierTeaser.querySelector("a").getAttribute("href") === "tierlist.html"
         );
       }),
       true,
