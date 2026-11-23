@@ -65,7 +65,10 @@ test(
                 season: {
                   id,
                   ended_at: "2026-09-28T12:00:00Z",
-                  final_top_10: [{ tag: "#TEST", rank: 7 }],
+                  final_top_10: Array.from({ length: 200 }, (_, index) => ({
+                    tag: index === 174 ? "#TEST" : `#P${index + 1}`,
+                    rank: index + 1,
+                  })),
                 },
               }
             : {
@@ -108,7 +111,7 @@ test(
       true,
       pageErrors.join("\n"),
     );
-    assert.equal(await page.locator("#stat-rank").textContent(), "#7");
+    assert.equal(await page.locator("#stat-rank").textContent(), "#175");
 
     await page.goto(`${origin}/season.html?tag=%23OTHER`);
     await page.waitForFunction(

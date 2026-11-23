@@ -44,7 +44,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No active season to end" });
     }
 
-    // 2. Get final Top 10
+    // 2. Get final Top 200
     const { data: latestRow } = await supabase
       .from("leaderboard_snapshots")
       .select("captured_at")
@@ -57,45 +57,50 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No snapshots for this season" });
     }
 
-    const { data: finalTop10 } = await supabase
+    const { data: finalTop200 } = await supabase
       .from("leaderboard_snapshots")
       .select("*")
       .eq("season", active.id)
       .eq("captured_at", latestRow.captured_at)
-      .order("rank", { ascending: true });
+      .order("rank", { ascending: true })
+      .limit(200);
 
-    if (!finalTop10 || finalTop10.length === 0) {
-      return res.status(400).json({ error: "Empty final top 10" });
+    if (!finalTop200 || finalTop200.length === 0) {
+      return res.status(400).json({ error: "Empty final standings" });
     }
 
     // 3. Determine champion
-    const champion = finalTop10.find((p) => p.rank === 1);
+    const champion = finalTop200.find((p) => p.rank === 1);
     if (!champion) {
-      return res.status(400).json({ error: "No rank 1 in final top 10" });
+      return res.status(400).json({ error: "No rank 1 in final standings" });
     }
 
-    // 4. Fetch decks for all Top 10 players
+    // 4. Fetch decks only for the Top 10 players.
     const apiKey = process.env.API_KEY;
     const decks = {};
 
     await Promise.all(
-      finalTop10.map(async (p) => {
-        try {
-          const res = await fetch(
-            `https://api.badlandbrawl.com/v1/players/${encodeURIComponent(p.player_tag)}`,
-            { headers: { Authorization: `Bearer ${apiKey}` } },
-          );
-          const profile = await res.json();
-          decks[p.player_tag] = profile.currentDeck || [];
-        } catch (e) {
-          console.error(`Deck fetch failed for ${p.player_tag}:`, e.message);
-          decks[p.player_tag] = [];
-        }
-      }),
+      finalTop200
+        .filter((p) => Number(p.rank) >= 1 && Number(p.rank) <= 10)
+        .map(async (p) => {
+          try {
+            const res = await fetch(
+              `https://api.badlandbrawl.com/v1/players/${encodeURIComponent(p.player_tag)}`,
+              { headers: { Authorization: `Bearer ${apiKey}` } },
+            );
+            const profile = await res.json();
+            decks[p.player_tag] = Array.isArray(profile.currentDeck)
+              ? profile.currentDeck
+              : [];
+          } catch (e) {
+            console.error(`Deck fetch failed for ${p.player_tag}:`, e.message);
+            decks[p.player_tag] = [];
+          }
+        }),
     );
 
     // 5. Archive the season
-    const finalPayload = finalTop10.map((p) => ({
+    const finalPayload = finalTop200.map((p) => ({
       rank: p.rank,
       tag: p.player_tag,
       name: p.player_name,
@@ -153,7 +158,7 @@ export default async function handler(req, res) {
         name: champion.player_name,
         trophies: champion.trophies,
       },
-      finalTop10Size: finalPayload.length,
+      finalTop200Size: finalPayload.length,
       totalDecks: Object.values(decks).filter((d) => d.length > 0).length,
       nextSeason: nextSeasonId,
     });

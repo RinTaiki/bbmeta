@@ -14,10 +14,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 1. Fetch Top 10
+    // 1. Fetch Top 200
     const apiKey = process.env.API_KEY;
     const apiRes = await fetch(
-      "https://api.badlandbrawl.com/v1/rankings/players?limit=10",
+      "https://api.badlandbrawl.com/v1/rankings/players?limit=200",
       { headers: { Authorization: `Bearer ${apiKey}` } },
     );
 

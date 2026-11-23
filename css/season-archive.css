@@ -483,6 +483,15 @@
   border-radius: 10px;
   border: 1px solid #c9881f44;
 }
+.standings-controls {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.standings-toggle {
+  width: auto;
+  min-width: 150px;
+}
 .standings-table {
   width: 100%;
   border-collapse: collapse;

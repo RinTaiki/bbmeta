@@ -22,6 +22,7 @@
     championTrophies: document.getElementById("champion-trophies"),
     modalEndDate: document.getElementById("modal-end-date"),
     standingsBody: document.getElementById("standings-body"),
+    standingsToggle: document.getElementById("standings-toggle"),
   };
 
   const RANK_MEDALS = { 1: "🥇", 2: "🥈", 3: "🥉" };
@@ -86,6 +87,8 @@
     detailController,
     activeId,
     returnFocus;
+  let allStandings = [],
+    showAllStandings = false;
   const modalError = document.getElementById("modal-error");
   init();
 
@@ -97,6 +100,7 @@
     document
       .getElementById("modal-retry")
       .addEventListener("click", () => openSeasonModal(activeId));
+    els.standingsToggle.addEventListener("click", toggleStandings);
     document
       .getElementById("archive-search")
       .addEventListener("input", renderFiltered);
@@ -364,16 +368,36 @@
     );
     els.modalEndDate.textContent = `Ended ${formatEndDate(season.ended_at)}`;
 
-    const top10 = Array.isArray(season.final_top_10) ? season.final_top_10 : [];
+    allStandings = (
+      Array.isArray(season.final_top_10) ? season.final_top_10 : []
+    )
+      .filter((entry) => entry && typeof entry === "object")
+      .sort(
+        (a, b) =>
+          (numeric(a.rank) ?? Infinity) - (numeric(b.rank) ?? Infinity),
+      );
+    showAllStandings = false;
+    els.standingsToggle.classList.toggle("hidden", allStandings.length <= 10);
+    els.standingsToggle.setAttribute("aria-expanded", "false");
+    els.standingsToggle.textContent = "Show Top 200";
+    renderStandingsRows();
+  }
+
+  function toggleStandings() {
+    showAllStandings = !showAllStandings;
+    els.standingsToggle.setAttribute("aria-expanded", String(showAllStandings));
+    els.standingsToggle.textContent = showAllStandings
+      ? "Show Top 10"
+      : "Show Top 200";
+    renderStandingsRows();
+  }
+
+  function renderStandingsRows() {
+    const standings = showAllStandings
+      ? allStandings
+      : allStandings.slice(0, 10);
     els.standingsBody.innerHTML =
-      top10
-        .filter((entry) => entry && typeof entry === "object")
-        .sort(
-          (a, b) =>
-            (numeric(a.rank) ?? Infinity) - (numeric(b.rank) ?? Infinity),
-        )
-        .map(standingsRowHTML)
-        .join("") ||
+      standings.map(standingsRowHTML).join("") ||
       `<tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 20px;">No standings recorded.</td></tr>`;
   }
 

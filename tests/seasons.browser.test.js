@@ -70,18 +70,21 @@ test(
     }));
     const detail = (s) => ({
       ...s,
-      final_top_10: Array.from({ length: 10 }, (_, i) => ({
+      final_top_10: Array.from({ length: 200 }, (_, i) => ({
         rank: i + 1,
         name: i === 0 ? s.season_champion_name : "Player " + i,
         tag: "#P" + i,
         trophies: 9000 - i * 100,
         clan: "Brawl crew",
-        deck: [
-          { displayName: "Big Smith" },
-          { displayName: "Bouncy Bomb" },
-          { displayName: "Plain Bomb" },
-          { displayName: "Core Bomber" },
-        ],
+        deck:
+          i < 10
+            ? [
+                { displayName: "Big Smith" },
+                { displayName: "Bouncy Bomb" },
+                { displayName: "Plain Bomb" },
+                { displayName: "Core Bomber" },
+              ]
+            : [],
       })),
     });
     page.on("response", (r) => {
@@ -154,6 +157,28 @@ test(
     await page.locator("#modal-content").waitFor({ state: "visible" });
     assert.equal(await page.locator("#standings-body tr").count(), 10);
     assert.equal(await page.locator("#champion-name").textContent(), "<Ninja>");
+    assert.equal(
+      await page.locator("#standings-toggle").textContent(),
+      "Show Top 200",
+    );
+    await page.locator("#standings-toggle").click();
+    assert.equal(await page.locator("#standings-body tr").count(), 200);
+    assert.equal(
+      (
+        await page
+          .locator("#standings-body tr")
+          .last()
+          .locator(".rank-badge")
+          .textContent()
+      ).trim(),
+      "200",
+    );
+    assert.equal(
+      await page.locator("#standings-toggle").textContent(),
+      "Show Top 10",
+    );
+    await page.locator("#standings-toggle").click();
+    assert.equal(await page.locator("#standings-body tr").count(), 10);
     assert.equal(await page.locator("main").evaluate((el) => el.inert), true);
     await page.locator("#modal-close").focus();
     await page.keyboard.press("Shift+Tab");
