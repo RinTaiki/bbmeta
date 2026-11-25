@@ -432,13 +432,6 @@ function buildTeamSegment(side, team, opts = {}) {
       };
 
       slot.appendChild(img);
-
-      if (card && typeof card === "object" && card.level != null) {
-        const level = document.createElement("span");
-        level.className = "battle-deck-level";
-        level.textContent = `Lv ${card.level}`;
-        slot.appendChild(level);
-      }
       deck.appendChild(slot);
     });
 

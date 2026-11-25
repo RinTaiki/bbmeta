@@ -408,6 +408,13 @@
 .profile-studio .battle-card-header {
   background: #ead3ac66;
 }
+.profile-studio .battle-score,
+.profile-studio .battle-player-name,
+.profile-studio .battle-player-name:hover,
+.profile-studio .battle-player-clan,
+.profile-studio .battle-player-clan:hover {
+  color: #fff;
+}
 .profile-studio .battle-card:hover {
   transform: translateY(-2px);
 }

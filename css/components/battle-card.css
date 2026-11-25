@@ -436,20 +436,6 @@
   padding: 2px;
 }
 
-.battle-deck-level {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  z-index: 1;
-  padding: 2px 4px;
-  color: #fff;
-  background: rgba(13, 43, 69, 0.82);
-  border-radius: 4px;
-  font-size: 0.56rem;
-  font-weight: 900;
-  line-height: 1;
-}
-
 /* ---------- Footer ---------- */
 
 .battle-card-footer {

@@ -178,9 +178,23 @@ test(
     await page.locator("#profile-content").waitFor({ state: "visible" });
     await page.locator("#achievement-title").waitFor({ state: "visible" });
     await page.locator(".battle-card").first().waitFor();
+    assert.equal(await page.locator(".battle-deck-level").count(), 0);
     assert.equal(
       await page.locator("#player-name").textContent(),
       "Arena Legend",
+    );
+    assert.deepEqual(
+      await page
+        .locator(".battle-card")
+        .first()
+        .evaluate((card) =>
+          [
+            card.querySelector(".battle-player-name"),
+            card.querySelector(".battle-player-clan"),
+            card.querySelector(".battle-score-text"),
+          ].map((el) => getComputedStyle(el).color),
+        ),
+      ["rgb(255, 255, 255)", "rgb(255, 255, 255)", "rgb(255, 255, 255)"],
     );
     assert.equal(
       await page.locator(".player-stat-strip").evaluate((strip) => {
