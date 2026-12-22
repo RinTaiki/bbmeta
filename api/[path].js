@@ -106,7 +106,7 @@ export default async function handler(req, res) {
     path.startsWith("/v1/arenas") ||
     path.startsWith("/v1/badges");
 
-  if (isCacheable && req.method === "GET") {
+  if (isCacheable && (req.method === "GET" || req.method === "HEAD")) {
     res.setHeader(
       "Cache-Control",
       "public, s-maxage=300, stale-while-revalidate=600",
