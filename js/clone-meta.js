@@ -84,5 +84,9 @@ export const CLONE_META = {
   125: { file: 'fankit_clusterdoom_card.png', rarity: 'Mythical' },
   126: { file: 'fankit_doombot_card.png', rarity: 'Evolved' },
   127: { file: 'fankit-doommaniac-card.png', rarity: 'Unreal' },
-  128: { file: 'hungry-salamander-framed-transparent-enhanced.png', rarity: 'Mythical' },
+  128: {
+    file: 'hungry-salamander-framed-transparent-enhanced.png',
+    rarity: 'Mythical',
+    name: 'Hungry Salamander',
+  },
 };

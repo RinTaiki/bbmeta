@@ -6,37 +6,44 @@ import { CLONE_META } from "./clone-meta.js";
    ============================================================ */
 const STORAGE_KEY = "bbmeta_tierlist";
 const TIERS = ["S", "A", "B", "C", "D"];
+const CLONE_IDS = Object.keys(CLONE_META);
 
 /** @type {Record<string, string>} cloneId -> tier | 'unranked' */
 let state = {};
 let currentTab = "my"; // 'my' | 'community'
 let draggedId = null;
 let selectedCloneId = null;
+let communityMap = null;
+let communityRequest = null;
+const cloneElements = new Map();
 
 /* ============================================================
    DOM References
    ============================================================ */
-const dropzones = document.querySelectorAll(".tier-dropzone");
+const dropzones = [...document.querySelectorAll(".tier-dropzone")];
+const dropzoneByTier = new Map(
+  dropzones.map((dropzone) => [dropzone.dataset.tier, dropzone]),
+);
 const pool = document.getElementById("clonePool");
 const submitBtn = document.getElementById("submitBtn");
 const resetBtn = document.getElementById("resetBtn");
-const tabs = document.querySelectorAll(".tier-tab");
+const tabs = [...document.querySelectorAll(".tier-tab")];
 const container = document.getElementById("tierlistContainer");
+const notification = document.getElementById("notification-container");
+let notificationTimer;
 
 /* ============================================================
    Helpers
    ============================================================ */
 function showNotification(msg, duration = 2800) {
-  const el = document.getElementById("notification-container");
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(showNotification._t);
-  showNotification._t = setTimeout(() => el.classList.remove("show"), duration);
-}
-
-function getCloneIds() {
-  return Object.keys(CLONE_META || {});
+  if (!notification) return;
+  notification.textContent = msg;
+  notification.classList.add("show");
+  clearTimeout(notificationTimer);
+  notificationTimer = setTimeout(
+    () => notification.classList.remove("show"),
+    duration,
+  );
 }
 
 function getCloneImage(id) {
@@ -45,16 +52,18 @@ function getCloneImage(id) {
 }
 
 function createCloneElement(cloneId) {
+  const meta = CLONE_META[cloneId];
   const el = document.createElement("div");
   el.className = "clone-item";
   el.dataset.cloneId = cloneId;
-  el.draggable = true;
-  el.title = CLONE_META[cloneId]?.file || cloneId;
+  el.draggable = currentTab !== "community";
+  el.title = meta?.name || meta?.file || cloneId;
 
   const img = document.createElement("img");
   img.src = getCloneImage(cloneId);
-  img.alt = cloneId;
+  img.alt = meta?.name || cloneId;
   img.loading = "lazy";
+  img.decoding = "async";
   img.onerror = () => {
     img.style.display = "none";
     el.textContent = cloneId.slice(0, 2).toUpperCase();
@@ -71,23 +80,50 @@ function createCloneElement(cloneId) {
    Rendering
    ============================================================ */
 function renderFromState() {
-  dropzones.forEach((dz) => (dz.innerHTML = ""));
-  pool.innerHTML = "";
+  renderTierMap(state);
+}
 
-  getCloneIds().forEach((id) => {
-    const tier = state[id] || "unranked";
-    const el = createCloneElement(id);
+function renderTierMap(tierMap) {
+  const fragments = new Map(
+    [...dropzoneByTier.keys(), "unranked"].map((tier) => [
+      tier,
+      document.createDocumentFragment(),
+    ]),
+  );
 
-    if (tier === "unranked") {
-      pool.appendChild(el);
-    } else {
-      const dz = document.querySelector(`.tier-dropzone[data-tier="${tier}"]`);
-      if (dz) dz.appendChild(el);
+  for (const id of CLONE_IDS) {
+    let el = cloneElements.get(id);
+    if (!el) {
+      el = createCloneElement(id);
+      cloneElements.set(id, el);
     }
-  });
+    el.draggable = currentTab !== "community";
+    const tier = fragments.has(tierMap[id]) ? tierMap[id] : "unranked";
+    fragments.get(tier).appendChild(el);
+  }
 
-  attachDragListeners();
-  attachTouchListeners();
+  for (const [tier, dropzone] of dropzoneByTier) {
+    dropzone.replaceChildren(fragments.get(tier));
+  }
+  pool.replaceChildren(fragments.get("unranked"));
+  clearSelection();
+}
+
+function clearSelection() {
+  if (selectedCloneId) {
+    cloneElements.get(selectedCloneId)?.classList.remove("selected");
+  }
+  selectedCloneId = null;
+}
+
+function moveClone(cloneId, dropzone) {
+  const el = cloneElements.get(cloneId);
+  if (!el || !dropzone) return;
+
+  state[cloneId] = dropzone.dataset.tier || "unranked";
+  dropzone.appendChild(el);
+  clearSelection();
+  saveState();
 }
 
 /* ============================================================
@@ -96,7 +132,18 @@ function renderFromState() {
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    state = raw ? JSON.parse(raw) : {};
+    const stored = raw ? JSON.parse(raw) : {};
+    if (!stored || typeof stored !== "object" || Array.isArray(stored)) {
+      state = {};
+      return;
+    }
+    const cloneIds = new Set(CLONE_IDS);
+    state = Object.fromEntries(
+      Object.entries(stored).filter(
+        ([id, tier]) =>
+          cloneIds.has(id) && (tier === "unranked" || TIERS.includes(tier)),
+      ),
+    );
   } catch {
     state = {};
   }
@@ -108,106 +155,82 @@ function saveState() {
 
 function resetState() {
   state = {};
+  clearSelection();
   saveState();
   renderFromState();
   showNotification("Tier list reset.");
 }
 
 /* ============================================================
-   Drag & Drop (HTML5)
+   Drag & Drop and tap interactions
    ============================================================ */
-function attachDragListeners() {
-  document.querySelectorAll(".clone-item").forEach((item) => {
-    if (item._dragBound) return;
-    item._dragBound = true;
-
-    item.addEventListener("dragstart", (e) => {
-      if (currentTab === "community") {
-        e.preventDefault();
-        return;
-      }
-      draggedId = item.dataset.cloneId;
-      item.classList.add("dragging");
-      e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", draggedId);
-    });
-
-    item.addEventListener("dragend", () => {
-      item.classList.remove("dragging");
-      draggedId = null;
-      document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
-    });
-  });
-}
-
 function setupDropzones() {
-  [...dropzones, pool].forEach((dz) => {
-    if (dz._dropBound) return;
-    dz._dropBound = true;
-
-    dz.addEventListener("dragover", (e) => {
+  const targets = [...dropzones, pool];
+  for (const dropzone of targets) {
+    dropzone.addEventListener("dragover", (event) => {
       if (currentTab === "community") return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      dz.classList.add("drag-over");
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      dropzone.classList.add("drag-over");
     });
 
-    dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+    dropzone.addEventListener("dragleave", () =>
+      dropzone.classList.remove("drag-over"),
+    );
 
-    dz.addEventListener("drop", (e) => {
+    dropzone.addEventListener("drop", (event) => {
       if (currentTab === "community") return;
-      e.preventDefault();
-      dz.classList.remove("drag-over");
-
-      const cloneId = e.dataTransfer.getData("text/plain") || draggedId;
-      if (!cloneId) return;
-
-      state[cloneId] = dz.dataset.tier || "unranked";
-      saveState();
-      renderFromState();
+      event.preventDefault();
+      dropzone.classList.remove("drag-over");
+      const cloneId = event.dataTransfer.getData("text/plain") || draggedId;
+      if (cloneId) moveClone(cloneId, dropzone);
     });
-  });
-}
+  }
 
-/* ============================================================
-   Touch / Tap Support
-   ============================================================ */
-function attachTouchListeners() {
-  document.querySelectorAll(".clone-item").forEach((item) => {
-    if (item._tapBound) return;
-    item._tapBound = true;
+  const handleDragStart = (event) => {
+    const item = event.target.closest(".clone-item");
+    if (!item || currentTab === "community") {
+      event.preventDefault();
+      return;
+    }
+    draggedId = item.dataset.cloneId;
+    item.classList.add("dragging");
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", draggedId);
+  };
+  const handleDragEnd = (event) => {
+    event.target.closest(".clone-item")?.classList.remove("dragging");
+    draggedId = null;
+    for (const dropzone of targets) {
+      dropzone.classList.remove("drag-over");
+    }
+  };
 
-    item.addEventListener("click", () => {
+  for (const root of [container, pool]) {
+    root.addEventListener("dragstart", handleDragStart);
+    root.addEventListener("dragend", handleDragEnd);
+    root.addEventListener("click", (event) => {
       if (currentTab === "community") return;
-      const id = item.dataset.cloneId;
-
-      if (selectedCloneId === id) {
-        item.classList.remove("selected");
-        selectedCloneId = null;
+      const item = event.target.closest(".clone-item");
+      if (item && root.contains(item)) {
+        const id = item.dataset.cloneId;
+        if (selectedCloneId === id) {
+          clearSelection();
+        } else {
+          clearSelection();
+          selectedCloneId = id;
+          item.classList.add("selected");
+        }
         return;
       }
 
-      document.querySelectorAll(".clone-item.selected").forEach((el) => el.classList.remove("selected"));
-      selectedCloneId = id;
-      item.classList.add("selected");
+      const dropzone =
+        root === pool ? pool : event.target.closest(".tier-dropzone");
+      if (dropzone && root.contains(dropzone) && selectedCloneId) {
+        moveClone(selectedCloneId, dropzone);
+      }
     });
-  });
-
-  [...dropzones, pool].forEach((dz) => {
-    if (dz._tapBound) return;
-    dz._tapBound = true;
-
-    dz.addEventListener("click", (e) => {
-      if (currentTab === "community") return;
-      if (!selectedCloneId) return;
-      if (e.target.closest(".clone-item")) return;
-
-      state[selectedCloneId] = dz.dataset.tier || "unranked";
-      saveState();
-      selectedCloneId = null;
-      renderFromState();
-    });
-  });
+  }
 }
 
 /* ============================================================
@@ -220,10 +243,11 @@ tabs.forEach((tab) => {
 
     tabs.forEach((t) => t.classList.toggle("active", t === tab));
     currentTab = target;
+    clearSelection();
 
     if (currentTab === "community") {
       container.classList.add("community-mode");
-      loadCommunity();
+      void loadCommunity();
     } else {
       container.classList.remove("community-mode");
       renderFromState();
@@ -235,29 +259,30 @@ tabs.forEach((tab) => {
    Community Consensus
    ============================================================ */
 async function loadCommunity() {
-  try {
-    const res = await fetch("/api/tierlist");
-    if (!res.ok) throw new Error("Network error");
-    const communityMap = await res.json();
-
-    dropzones.forEach((dz) => (dz.innerHTML = ""));
-    pool.innerHTML = "";
-
-    getCloneIds().forEach((id) => {
-      const tier = communityMap[id] || "unranked";
-      const el = createCloneElement(id);
-
-      if (tier === "unranked") {
-        pool.appendChild(el);
-      } else {
-        const dz = document.querySelector(`.tier-dropzone[data-tier="${tier}"]`);
-        if (dz) dz.appendChild(el);
-      }
-    });
-  } catch (err) {
-    console.error("Failed to load community tier list:", err);
-    showNotification("Could not load community consensus. Try again later.");
+  if (communityMap) {
+    if (currentTab === "community") renderTierMap(communityMap);
+    return;
   }
+  if (communityRequest) return communityRequest;
+
+  communityRequest = (async () => {
+    try {
+      const res = await fetch("/api/tierlist");
+      if (!res.ok) throw new Error("Network error");
+      const data = await res.json();
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("Invalid community tier list");
+      }
+      communityMap = data;
+      if (currentTab === "community") renderTierMap(communityMap);
+    } catch (err) {
+      console.error("Failed to load community tier list:", err);
+      showNotification("Could not load community consensus. Try again later.");
+    } finally {
+      communityRequest = null;
+    }
+  })();
+  return communityRequest;
 }
 
 /* ============================================================
@@ -284,6 +309,7 @@ async function submitVotes() {
     });
 
     if (!res.ok) throw new Error("Submit failed");
+    communityMap = null;
     showNotification("✅ Votes submitted! Thanks for contributing.");
   } catch (err) {
     console.error(err);

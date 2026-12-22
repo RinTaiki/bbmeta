@@ -138,17 +138,25 @@ async function loadData() {
 }
 
 function processClone(item, fractionalWins) {
-  const name = String(
-    item.displayName || item.name || item.unitId || item.id || "Unknown Clone",
+  const id = String(
+    item.unitId ?? item.id ?? item.displayName ?? item.name ?? "Unknown Clone",
   );
-  const id = String(item.unitId ?? item.id ?? name);
+  const directMeta = CLONE_META[id];
+  const name = String(
+    item.displayName ||
+      item.name ||
+      directMeta?.name ||
+      item.unitId ||
+      item.id ||
+      "Unknown Clone",
+  );
   const nameKey = formatIconFilename(null, name);
   const resolvedMeta = Object.entries(CLONE_META).find(
     ([, meta]) =>
       meta.file &&
       formatIconFilename(null, meta.file.replace(/\.png$/, "")) === nameKey,
   );
-  const metaId = CLONE_META[id] ? id : resolvedMeta?.[0] || id;
+  const metaId = directMeta ? id : resolvedMeta?.[0] || id;
   const meta = CLONE_META[metaId] || {};
   const rawRarity = String(
     meta.rarity || item.rarity || "unknown",

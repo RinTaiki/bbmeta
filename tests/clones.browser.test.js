@@ -108,14 +108,23 @@ test(
           displayName: marker + clone.displayName,
         }));
         if (special)
-          data.push({
-            unitId: "missing",
-            displayName: "Mystery <img src=x onerror=alert(1)>",
-            rarity: 'bad" onclick="alert(1)',
-            usage: 0.5,
-            winRate: null,
-            sampleSize: "invalid",
-          });
+          data.push(
+            {
+              unitId: "missing",
+              displayName: "Mystery <img src=x onerror=alert(1)>",
+              rarity: 'bad" onclick="alert(1)',
+              usage: 0.5,
+              winRate: null,
+              sampleSize: "invalid",
+            },
+            {
+              unitId: 128,
+              displayName: null,
+              usageRate: 0.1,
+              winRate: 0.5,
+              sampleSize: 500,
+            },
+          );
         return route.fulfill({ json: { units: [...data, data[0]] } });
       }
       if (url.pathname.startsWith("/_vercel/"))
@@ -306,12 +315,25 @@ test(
     await page.evaluate(() => localStorage.clear());
     await page.locator("#reset-filters").click();
     await page.waitForFunction(
-      () => document.querySelectorAll(".clone-card").length === 17,
+      () => document.querySelectorAll(".clone-card").length === 18,
     );
-    await page.locator("#search-input").fill("mystery");
+    await page.locator("#search-input").fill("hungry salamander");
     await page.waitForFunction(
       () => document.querySelectorAll(".clone-card").length === 1,
     );
+    assert.equal(
+      await page.locator(".clone-name").textContent(),
+      "Hungry Salamander",
+    );
+    assert.match(
+      await page.locator(".clone-icon").getAttribute("src"),
+      /hungry-salamander-framed-transparent-enhanced\.png$/,
+    );
+    await page.locator("#search-input").fill("mystery");
+    await page.waitForFunction(() => {
+      const name = document.querySelector(".clone-name")?.textContent;
+      return name?.startsWith("Mystery");
+    });
     await page.locator(".clone-card").scrollIntoViewIfNeeded();
     await page.waitForSelector(".clone-icon-placeholder");
     assert.equal(await page.locator(".clone-name img").count(), 0);
@@ -336,7 +358,7 @@ test(
     await page.locator("#search-input").fill("");
     await page.locator("#retry-btn").click();
     await page.waitForFunction(
-      () => document.querySelectorAll(".clone-card").length === 17,
+      () => document.querySelectorAll(".clone-card").length === 18,
     );
     empty = true;
     await page.evaluate(() => localStorage.clear());
