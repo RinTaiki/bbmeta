@@ -114,7 +114,27 @@ test(
       "S",
     );
 
+    await page.evaluate(() => {
+      const originalSetDragImage = DataTransfer.prototype.setDragImage;
+      window.dragImageInfo = null;
+      DataTransfer.prototype.setDragImage = function (element, x, y) {
+        window.dragImageInfo = {
+          className: element.className,
+          width: element.offsetWidth,
+          height: element.offsetHeight,
+          x,
+          y,
+        };
+        originalSetDragImage.call(this, element, x, y);
+      };
+    });
     await movedClone.dragTo(page.locator('.tier-dropzone[data-tier="A"]'));
+    const dragImageInfo = await page.evaluate(() => window.dragImageInfo);
+    assert.equal(dragImageInfo.className, "clone-item dragging");
+    assert.ok(dragImageInfo.width > 0 && dragImageInfo.width < 100);
+    assert.ok(dragImageInfo.height > 0 && dragImageInfo.height < 100);
+    assert.equal(dragImageInfo.x, Math.round(dragImageInfo.width / 2));
+    assert.equal(dragImageInfo.y, Math.round(dragImageInfo.height / 2));
     await page
       .locator(
         `.tier-dropzone[data-tier="A"] .clone-item[data-clone-id="${firstId}"]`,

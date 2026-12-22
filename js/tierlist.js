@@ -197,6 +197,11 @@ function setupDropzones() {
     item.classList.add("dragging");
     event.dataTransfer.effectAllowed = "move";
     event.dataTransfer.setData("text/plain", draggedId);
+    event.dataTransfer.setDragImage(
+      item,
+      Math.round(item.offsetWidth / 2),
+      Math.round(item.offsetHeight / 2),
+    );
   };
   const handleDragEnd = (event) => {
     event.target.closest(".clone-item")?.classList.remove("dragging");
