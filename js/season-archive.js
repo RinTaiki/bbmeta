@@ -1,6 +1,8 @@
 // js/season-archive.js
 // Fetch + render logic for the Season Archive page
 
+import { CLONE_META } from "./clone-meta.js";
+
 (function () {
   "use strict";
 
@@ -435,8 +437,9 @@
 
   function cloneIconHTML(clone) {
     const displayName = String(clone.displayName || clone.name || "Unknown");
-    const fileName = getCloneFileName(displayName);
-    const imgSrc = `/assets/clones/${fileName}.png`;
+    const fileName =
+      CLONE_META[clone.id]?.file || `${getCloneFileName(displayName)}.png`;
+    const imgSrc = `/assets/clones/${fileName}`;
     const firstLetter = displayName.charAt(0).toUpperCase();
     const color = colorFromString(displayName);
 

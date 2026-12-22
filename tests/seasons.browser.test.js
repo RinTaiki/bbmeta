@@ -83,6 +83,10 @@ test(
                 { displayName: "Bouncy Bomb" },
                 { displayName: "Plain Bomb" },
                 { displayName: "Core Bomber" },
+                { id: 22, displayName: "Core Striker" },
+                { id: 77, displayName: "Striker Girl" },
+                { id: 117, displayName: "Sticky Doom" },
+                { id: 128, displayName: "Hungry Salamander" },
               ]
             : [],
       })),
@@ -157,6 +161,23 @@ test(
     await page.locator("#modal-content").waitFor({ state: "visible" });
     assert.equal(await page.locator("#standings-body tr").count(), 10);
     assert.equal(await page.locator("#champion-name").textContent(), "<Ninja>");
+    assert.deepEqual(
+      await page
+        .locator("#standings-body tr:first-child .deck-icons img")
+        .evaluateAll((images) =>
+          images.map((image) => new URL(image.src).pathname.split("/").pop()),
+        ),
+      [
+        "bigsmith.png",
+        "bouncybomb.png",
+        "plainbomb.png",
+        "corebomber.png",
+        "core-striker-framed-transparent-enhanced.png",
+        "striker-girl-framed-transparent-enhanced.png",
+        "sticky-doom-framed-transparent-enhanced.png",
+        "hungry-salamander-framed-transparent-enhanced.png",
+      ],
+    );
     assert.equal(
       await page.locator("#standings-toggle").textContent(),
       "Show Top 200",
